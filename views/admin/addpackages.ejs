@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_include')%>
+</head>
+<body>
+<div class="page-inner">
+    <%-include('../partials/admin_header')%>
+    <div class="container mt-5 w-50">
+        <div class="card shadow p-4">
+            <h3 class="text-center mb-4">Create Gym Package</h3>
+            <form id="form">
+                <div class="mb-3">
+                    <label for="packageName" class="form-label fw-bold">Package Name</label>
+                    <input type="text" class="form-control" id="packageName" placeholder="Enter package name" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="duration" class="form-label fw-bold">Duration</label>
+                    <select class="form-select" id="duration" required>
+                        <option value="1">1 Month</option>
+                        <option value="3">3 Months</option>
+                        <option value="6">6 Months</option>
+                        <option value="12">12 Months</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="fees" class="form-label fw-bold">Fees</label>
+                    <input type="number" class="form-control" id="fees" placeholder="Enter package fees" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="photo" class="form-label fw-bold">Upload Photo</label>
+                    <input type="file" class="form-control" id="photo" accept="image/*" required>
+                </div>
+                <div class="mb-3">
+                    <label for="detail" class="form-label fw-bold">Detail</label>
+                    <textarea id="detail" placeholder="Enter Package Detail" class="form-control w-100"></textarea>
+                </div>
+                <button type="button" class="btn w-100 fw-bold" onclick="addPackage()">Submit</button>
+            </form>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_include')%>
+<script>
+    async function addPackage()
+    {
+            var name=document.getElementById("packageName").value;
+            var duration=document.getElementById('duration').value;
+            var fees=document.getElementById('fees').value;
+            var photo=document.getElementById('photo').files[0];
+            var detail=document.getElementById('detail').value;
+
+            var formdata =new FormData();
+
+            formdata.append('name',name);
+            formdata.append('duration',duration);
+            formdata.append('fees',fees);
+            formdata.append('detail',detail);
+            formdata.append('photo',photo);
+
+
+            var res=await fetch('/admin/package',{
+                method:'POST',
+                body:formdata
+            });
+            res=await res.json();
+        if(res.error)
+        {
+            Qual.errordb("Error",res.message);
+        }
+        else {
+            Qual.successdb("Success", res.message);
+            document.getElementById('form').reset();
+        }
+    }
+</script>
+</body>
+</html>

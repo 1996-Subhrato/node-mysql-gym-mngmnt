@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_include')%>
+
+</head>
+<body onload="mymembership()">
+<div class="page-inner">
+    <%-include('../partials/user_header')%>
+
+    <!--==============================
+    Pricing plan Area
+    ==============================-->
+    <div class="pricing-area space">
+        <div class="container">
+            <div class="title-area text-center">
+                <h2 class="sec-title">Current MemberShip</h2>
+            </div>
+            <div class="row gy-4 justify-content-center" id="plans">
+
+
+
+            </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_include')%>
+</body>
+<script>
+    async function mymembership()
+    {
+        var res=await fetch('/user/currpackage');
+        res=await res.json();
+        var records=res.records;
+        console.log(records);
+        html=``;
+        for(var x of records)
+        {
+            console.log(x);
+            html+=`<div class="col-lg-4 col-md-6 ">
+                    <div class="pricing-card">
+                        <div class="pricing-card_bg">
+                            <img src="/assets/img/bg/pricing-card1-bg.png" alt="img">
+                        </div>
+                        <div class="pt-3 pl-50">
+                            <img src="${x.package.photo}" alt="img" class="w-50" style="height: 150px;">
+                        </div>
+                        <h3 class="pricing-card_price mt-3"><span class="display-6">Plan:-</span> <span class="display-6">${x.package.name}</span> </h3>
+                        <h4 class="pricing-card_price"><span class="currency">Expiry:-</span><span class="currency">${x.end_date}</span>
+                        <i style="font-size: 20px; top:0px;">STATUS:- ${x.status}</i>
+                        </h4>
+
+                        <p class="pricing-card_content">Plan Includes:-  </p>
+                        <div class="checklist">
+                           <i class="">${x.package.detail}</i>
+
+                        </div>
+<!--                        <a class="btn style2" href="priing.html">Choose This Plan</a>-->
+                    </div>
+                </div>`;
+        }
+         document.getElementById("plans").innerHTML=html;
+    }
+</script>
+</html>

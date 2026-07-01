@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_include')%>
+    <style>
+
+        .dashboard-card {
+            text-align: center;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px rgba(255, 0, 0, 0.5);
+            background: #1e1e1e;
+            color: #fff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .dashboard-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 15px rgba(255, 0, 0, 0.7);
+        }
+        .dashboard-card i {
+            color: #ff4d4d;
+        }
+
+    </style>
+</head>
+<body onload="fetchdata()">
+<div class="page-inner">
+    <%-include('../partials/admin_header')%>
+    <div class="container m-5 ">
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="dashboard-card p-3">
+                    <i class="fas fa-clipboard-list fa-3x"></i>
+                    <h4 class="text-light">Packages</h4>
+                    <p id="packagesCount" class="fs-4" >0</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card p-3">
+                    <i class="fas fa-dumbbell fa-3x"></i>
+                    <h4 class="text-light">Workout-Plans</h4>
+                    <p  class="fs-4" id="workout">0</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card p-3">
+                    <i class="fas fa-user-tie fa-3x"></i>
+                    <h4 class="text-light">Trainers</h4>
+                    <p  class="fs-4" id="trainer">0</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="dashboard-card p-3">
+                    <i class="fas fa-users fa-3x"></i>
+                    <h4 class="text-light">Memberships</h4>
+                    <p  class="fs-4" id="membership">0</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_include')%>
+<script>
+    async function fetchdata()
+    {
+        var res=await fetch("/admin/viewpackages");
+        res=await res.json();
+        var res2=await fetch('/admin/viewtrainer');
+        res2=await res2.json();
+        var res3=await fetch('/admin/viewworkout')
+        res3=await res3.json();
+        var res4=await fetch('/admin/fetchmemberships');
+        res4=await res4.json();
+         document.getElementById("packagesCount").innerText=res.records.length;
+         document.getElementById("workout").innerText=res3.records.length;
+        document.getElementById("trainer").innerText=res2.records.length;
+        document.getElementById("membership").innerText=res4.records.length;
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_include')%>
+    <style>
+
+
+        .membership-card {
+            width: 20rem;
+            border-radius: 12px;
+            overflow: hidden;
+            background-color: #121212;
+            color: #fff;
+            box-shadow: 0 4px 15px rgba(255, 0, 0, 0.4);
+            transition: transform 0.3s ease-in-out;
+        }
+        .membership-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(255, 0, 0, 0.6);
+        }
+        .card-header {
+            background: linear-gradient(135deg, #8b0000, #ff0000);
+            color: white;
+            padding: 15px;
+            font-weight: bold;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        .card-body {
+            text-align: center;
+            padding: 20px;
+        }
+        .card-text {
+            font-size: 1rem;
+            color: #ccc;
+        }
+        .highlight {
+            color: #ff4444;
+            font-weight: bold;
+        }
+        .icon {
+            font-size: 40px;
+            color: #ff4444;
+        }
+
+    </style>
+</head>
+<body onload="fetchActiveMembership()">
+<div class="page-inner">
+    <%-include('../partials/user_header')%>
+    <div class="row justify-content-center">
+        <div class="col-md-3  m-3" id="membership">
+
+        </div>
+        <div class="col-md-3 m-3" id="workout">
+
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+<%-include('../partials/body_include')%>
+<script>
+    async function fetchActiveMembership()
+    {
+        var res=await fetch('/user/currpackage2');
+        res=await res.json();
+        var records=res.records;
+         // console.log(records);
+        if(records.length>0)
+        {
+            var record=records[0];
+            // record.package.name+" (Expiry:- "+record.end_date+")";
+            document.getElementById('membership').innerHTML=`<div class="card membership-card">
+    <div class="card-header">
+        <i class="fas fa-fire icon"></i>
+        Active Membership
+    </div>
+    <div class="card-body">
+        <h5 class="card-title highlight"><span class='card-text'>Name :- ${record.package.name}</span> </h5>
+        <b><p class="card-text">Valid Until: ${record.end_date}<span class="highlight"></span></p></b>
+    </div>
+</div>`;
+            fetchWorkoutPlan(record.id);
+        }
+        else
+        {
+            document.getElementById('membership').innerText="No Active MemberShips";
+            document.getElementById('workout').innerText="No Workout Plan Assigned";
+        }
+
+    }
+    async function fetchWorkoutPlan(id)
+    {
+        var res=await fetch('/user/currplan');
+        res=await res.json();
+        var records=res.records;
+        // console.log(records);
+        var html=``;
+
+        if(records.length>0)
+        {
+
+            html=`<div class="card membership-card">
+    <div class="card-header">
+        <i class="fas fa-fire icon"></i>
+        Workout Plans
+    </div>
+    <div class="card-body">
+<!--        <h5 class="card-title highlight"><span class='card-text'>Name :-</span> </h5>-->
+        <h5 class="card-text">Plans:- <span class="highlight"></span>`;
+            var s="";
+                for(var x of records)
+                {
+                   s+=x.workout_plan.name+", ";
+
+                }
+            console.log(s);
+            html+=`${s}</h5></div></div>`;
+            document.getElementById('workout').innerHTML=html;
+        }
+        else
+        {
+            document.getElementById('workout').innerText="No Workout Plan Assigned";
+        }
+    }
+</script>
+</body>
+</html>

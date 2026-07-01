@@ -1,0 +1,52 @@
+var express = require('express');
+var fileUpload = require('express-fileupload');
+var app = express();
+
+
+//require jwt token
+//var jwt=require('jsonwebtoken');
+//var jwt_secret="abcd@#$&1234";
+var db = require('./db.config');
+//require cookie-parser
+var cookieParser = require('cookie-parser');
+
+app.use(fileUpload());
+
+// adding index.js routes in file
+var indexRouter = require('./routes/index');
+
+app.use("/", indexRouter);
+
+var adminRouter = require('./routes/admin');
+app.use("/admin", adminRouter);
+
+var userRouter = require('./routes/user');
+app.use("/user", userRouter);
+//adding connection js.file
+var connection = require('./connection');
+
+// using view engine ejs
+app.set("view engine", "ejs");
+// we use static files
+app.use(express.static('public'));
+app.use(cookieParser());
+//post ka object get krne ke liye
+app.use(express.json());
+//post method wala object get krne ke liye
+app.use(express.urlencoded({extended: true}));
+
+//it is used to build connection with database
+db.sequelize.sync();
+//starting id from 1001
+db.sequelize.query("ALTER TABLE user_memberships AUTO_INCREMENT = 1001");
+
+var port = 3000;
+app.listen(port, (error) => {
+    if (error) {
+        console.log(error.message);
+    } else {
+        console.log("server is running on port " + port);
+    }
+});
+
+

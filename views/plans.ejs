@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('partials/head_include')%>
+    <style>
+
+        .pricing-card:hover
+        {
+            background-color: black;
+        }
+    </style>
+</head>
+<body onload="fetchPlans()">
+<div class="page-inner">
+    <%-include('partials/header')%>
+    <!--==============================
+    Breadcumb
+    ============================== -->
+    <div class="breadcumb-wrapper" data-bg-src="/assets/img/bg/breadcrumb-bg.png">
+        <!-- bg animated image/ -->
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="breadcumb-content">
+                        <h1 class="breadcumb-title">Pricing Plan</h1>
+                        <ul class="breadcumb-menu">
+                            <li><a href="index-2.html">HOME</a></li>
+                            <li class="active">PRICING PLAN</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!--==============================
+    Pricing plan Area
+    ==============================-->
+    <div class="pricing-area space">
+        <div class="container">
+            <div class="title-area text-center">
+                <h3 class="sub-title">Pricing Plan</h3>
+                <h2 class="sec-title">Our Pricing Plan</h2>
+            </div>
+            <div class="row gy-4 justify-content-center" id="plans">
+
+            </div>
+        </div>
+    </div>
+    <%-include('partials/footer')%>
+</div>
+<%-include('partials/body_include')%>
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+<script>
+    async function PayNow(id,duration,amount)
+    {
+        let options = {
+            key: "rzp_test_dRWiKHS7zr2Gki",
+            amount: amount * 100,
+            name: "MAX MUSCLE GYM",
+            description: "Payment Gateway",
+            image:
+                "https://cdn3.vectorstock.com/i/1000x1000/98/22/logo-for-grocery-store-vector-21609822.jpg",
+            handler: function (response) {
+                ChoosePlan(id,duration,amount);
+            },
+            prefill: {
+                name: "",
+                email: "",
+            },
+            notes: {
+                address: "",
+            },
+            theme: {
+                color: "#942436",
+            },
+        };
+
+        var rzp1 = new Razorpay(options);
+        rzp1.open();
+    }
+    function thankyou()
+    {
+        window.location.href='/user/thankyou';
+    }
+    async function fetchPlans()
+    {
+        var res=await fetch('/fetchpackage');
+        res=await res.json();
+        var records=res.records;
+        var html=``;
+
+        for(var x of records)
+        {
+            html+=`<div class="col-lg-4 col-md-6">
+                    <div class="pricing-card ">
+                        <div class="pricing-card_bg">
+                        <img src="/assets/img/bg/pricing-card1-bg.png" alt="img">
+                        </div>
+                        <div class="">
+                            <img src="${x.photo}" alt="img" class="w-50" style="height: 150px;">
+                        </div>
+
+                        <h3 class="pricing-card_title">${x.name}</h3>
+                        <h5 class="pricing-card_price"><span class="currency">Rs. </span>${x.fees}<span class="duration">/${x.duration}Month</span>
+                        </h5>
+                        <p class="pricing-card_content">${x.detail} </p>
+
+                       
+                        <button type="button" class="btn style2" onclick="checkUser(${x.id},${x.duration},${x.fees})">Choose This Plan</button>
+                    </div>
+                </div>`;
+        }
+          document.getElementById("plans").innerHTML=html;
+    }
+    async function checkUser(id,duration,amount)
+    {
+        var res=await fetch('/user/token');
+        res=await res.json();
+        if(res.error)
+        {
+            window.location.href='/login';
+        }
+        else
+        {
+            checkplan(id,duration,amount);
+
+        }
+    }
+    async function checkplan(id,duration,amount)
+    {
+        var res=await fetch('/user/checkplan');
+        res=await res.json();
+        if(res.error)
+        {
+            Qual.errordb('Error',res.message);
+        }
+        else
+        {
+            PayNow(id,duration,amount);
+        }
+    }
+    async function ChoosePlan(id,duration,amount)
+    {
+        var date=new Date();
+
+        const formattedDate = date.toLocaleDateString(); // e.g., "1/25/2025"
+        var start_date=formattedDate;
+        var currentDate = new Date();
+        currentDate.setDate(currentDate.getDate() + duration*30);
+        var end_date=currentDate.toDateString();
+        // var res=await fetch('/user/token');
+        // res=await res.json();
+        // if(res.error)
+        // {
+        //     window.location.href='/user/login';
+        // }
+
+            var res=await fetch('/user/chooseplan' ,
+            {
+                    method:'POST',
+                    headers:{'Content-Type':'application/json'},
+                    body:JSON.stringify({
+                        packageId:id,
+                        start_date:start_date,
+                        end_date:end_date,
+                        amount:amount
+                    })
+            });
+            res=await res.json();
+            if(res.error)
+            {
+                Qual.errordb("Error",res.message)
+            }
+            else
+            {
+                //Qual.successdb("Success",res.message);
+               thankyou();
+
+            }
+
+    }
+</script>
+<script src="/checkuser.js"></script>
+<script>
+    //both function call onload
+
+    // window.onload = function() {
+    //     checkuser();
+    // };
+    $(document).ready(()=>
+    {
+        checkuser();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <%-include('../partials/head_include')%>
+    <style>
+        .modal {
+            z-index: 1050 !important;  /* Ensure modal is above other elements */
+        }
+
+        .modal-backdrop {
+            z-index: 1040 !important; /* Ensure backdrop is behind modal */
+        }
+    </style>
+</head>
+<body onload="viewUser_Membership()">
+<div class="page-inner">
+    <%-include('../partials/admin_header')%>
+    <!--view user membership-->
+    <div class="container-fluid">
+        <div class="shopping-cart-area white-bg">
+        </div>
+        <div class="cart-main-area ptb-85 small-ptb-30 white-bg">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-12">
+                        <h4 class="cart-heading  mt-3 text-center text-danger">User MemberShips</h4>
+                        <hr>
+                        <form id="">
+                            <div class="table-content table-responsive wish">
+                                <table class="table table-bordered table-striped">
+                                    <thead>
+                                    <tr>
+                                        <!--                                        <th class="product-thumbnail">ID</th>-->
+                                        <th class="product-name">MEMBERSHIP ID</th>
+                                        <th class="product-name">MEMBER NAME</th>
+                                        <th class="product-name">PACKAGE NAME</th>
+                                        <th class="product-name">PACKAGE PRICE</th>
+                                        <th class="product-thumbnail">START DATE</th>
+                                        <th class="product-name">END DATE</th>
+                                        <th class="product-thumbnail">STATUS</th>
+                                        <th class="product-name">WORKOUT-PLAN</th>
+                                        <th class="product-name">ASSIGNED WORKOUT</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="table-body">
+
+                                    </tbody>
+                                </table>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- modal-->
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel"> Assign WorkOut-Plan </h1>
+                    <button type="button" class="btn-danger" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignPlan">
+
+                        <div class="mb-3">
+                            <label for="name2" class="form-label">User Name</label>
+                            <input type="text" name="name2" id="name2" required data-msg-required="Please Enter Workout Name"  class="form-control" placeholder="Please Enter WorkOut Name" >
+                        </div>
+                        <div class="mb-3">
+                            <label for="new_duration" class="form-label">Select Workout-Plan</label>
+                            <select id="new_duration" class="form-select w-100">
+
+                            </select>
+                        </div>
+                        <button type="button" onclick="assignPlan()" class="btn">Assign</button>
+                        <input type="hidden" id="workout_id">
+                        <input type="hidden" id="user_id">
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- modal-->
+    <div class="modal fade" id="exampleModal2" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel"> Assigned WorkOut-Plan </h1>
+                    <button type="button" class="btn-danger" data-bs-dismiss="modal" aria-label="Close">X</button>
+                </div>
+                <div class="modal-body">
+                    <form id="assignedPlan">
+
+
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    <%-include('../partials/footer')%>
+</div>
+
+<%-include('../partials/body_include')%>
+<script>
+    async function viewUser_Membership()
+    {
+        var res=await fetch('/admin/fetchmemberships');
+        res=await res.json();
+        var records=res.records;
+        //console.log(records);
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<tr>`;
+            html+=`<td>${x.id} </td>`;
+            html+=`<td>${x.user.first_name} ${x.user.last_name} </td>`;
+            html+=`<td>${x.package.name} </td>`;
+            html+=`<td>${x.package.fees} </td>`;
+            html+=`<td>${x.start_date} </td>`;
+            html+=`<td>${x.end_date} </td>`;
+            html+=`<td>${x.status} </td>`;
+            // if(x.status=='Active')
+            // {
+            //     html+=`<td> <button type="button" onclick="changeStatus(${x.id},'${x.status}')" class="btn-danger ">DEACTIVE</button></td>`;
+            // }
+            // else
+            // {
+            //     html+=`<td> <button type="button" onclick="changeStatus(${x.id},'${x.status}')" class="btn-success ">ACTIVE</button></td>`;
+            // }
+            // html+=`<td> <button type="button" onclick="Delete(${x.id})"  ><i class="fa fa-remove" style="font-size:24px"></i></button></td>`;
+            html+=`<td> <button type='button' data-bs-toggle='modal' data-bs-target='#exampleModal' onclick='showDataInModal(${JSON.stringify(x)})' class="btn-success  btn-sm">ASSIGN</td>`;
+            html+=`<td> <button type='button' data-bs-toggle='modal' data-bs-target='#exampleModal2' onclick='fetchAssignedPlan(${x.userId})' class="btn-success  btn-sm">VIEW</td>`;
+
+            html+=`</tr>`;
+
+        }
+        document.getElementById("table-body").innerHTML=html;
+    }
+    async function fetchAssignedPlan(userId)
+    {
+        var html=`<ul>`;
+        var res=await fetch('/admin/fetchAssignedPlan/'+userId);
+        res=await res.json();
+        var records=res.records;
+        for(var x of records)
+        {
+            html+=`<li><h4>${x.workout_plan.name}</h4> <h6 style="color: red;">Duration :- ${x.workout_plan.duration}</h6> </li>`;
+        }
+        html+=`<ul>`;
+        document.getElementById("assignedPlan").innerHTML=html;
+    }
+    async function changeStatus(id,status)
+    {
+        if(status=='Active')
+        {
+            status='Deactive'
+        }
+        else
+        {
+            status='Active'
+        }
+        var res=await fetch('/admin/updateUserMembership/'+id,{
+            method:'PUT',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({status:status})
+        })
+        res=await res.json();
+        viewUser_Membership();
+
+    }
+    async function showDataInModal(x)
+    {
+        //fetch workout plans and fit it in modal
+        document.getElementById("name2").value=x.user.first_name+" "+x.user.last_name;
+        document.getElementById("user_id").value=x.userId;
+        var res=await fetch('/admin/viewworkout');
+        res=await res.json();
+        var records=res.records;
+        var html=``;
+        for(var x of records)
+        {
+            html+=`<option value='${x.id}'>${x.name}</option>`;
+        }
+        document.getElementById('new_duration').innerHTML=html;
+    }
+    async function assignPlan()
+    {
+        var userId=document.getElementById("user_id").value
+        var workoutId=document.getElementById("new_duration").value;
+        var date=new Date();
+        const formattedDate = date.toLocaleDateString(); // e.g., "1/25/2025"
+        var start_date=formattedDate;
+        var currentDate = new Date();
+        //find duration
+        var temp=await fetch('/admin/viewWorkout/'+workoutId);
+        temp=await temp.json();
+        var record=temp.records[0];
+        var duration=record.duration;
+        currentDate.setDate(currentDate.getDate() + duration*7);
+        var end_date=currentDate.toDateString();
+        var res=await fetch('/admin/assignPlan',{
+            method:'POST',
+            headers:{'Content-Type':'application/json'},
+            body:JSON.stringify({
+                userId:userId,
+                workoutPlanId:workoutId,
+                start_date:start_date,
+                end_date:end_date
+            })
+        });
+        res=await res.json();
+        if(res.error)
+        {
+            Qual.errordb("ERROR",res.message);
+        }
+        else
+        {
+            Qual.successdb("SUCCESS",res.message);
+        }
+        viewUser_Membership();
+    }
+</script>
+</body>
+</html>
